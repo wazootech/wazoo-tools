@@ -1,4 +1,7 @@
-import type { SparqlRequest, SparqlResponse } from "@worlds/sdk/sparql-engine";
+import type {
+  SparqlRequest,
+  SparqlResponse,
+} from "@wazootech/worlds-sdk/sparql-engine";
 import { type WorldsTool, worldsTool } from "./tool-result.ts";
 import { EXECUTE_SPARQL_TOOL_DESCRIPTION } from "./descriptions.ts";
 import { z } from "zod";

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { WorldsSdkInterface } from "@worlds/sdk";
+import type { WorldsSdkInterface } from "@wazootech/worlds-sdk";
 import { WorldsEntityStore } from "../src/mod.ts";
 
 test("WorldsEntityStore persists canonical entities and co-reference links as RDF", async () => {

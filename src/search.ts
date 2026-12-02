@@ -1,7 +1,10 @@
 import { type WorldsTool, worldsTool } from "./tool-result.ts";
 import { rerank } from "ai";
 import type { RerankingModel } from "ai";
-import type { SearchRequest, SearchResponse } from "@worlds/sdk/search-index";
+import type {
+  SearchRequest,
+  SearchResponse,
+} from "@wazootech/worlds-sdk/search-index";
 import { SEARCH_WORLD_TOOL_DESCRIPTION } from "./descriptions.ts";
 import { z } from "zod";
 

@@ -4,7 +4,7 @@ import type {
   SearchRequest,
   SearchResponse,
   SearchResult,
-} from "@worlds/sdk/search-index";
+} from "@wazootech/worlds-sdk/search-index";
 import type { RerankingModel } from "ai";
 import type {
   RerankingModelV3,

@@ -1,4 +1,4 @@
-# @wazoo/tools Agent Guide
+# @wazootech/tools Agent Guide
 
 This repository contains Vercel AI SDK integration tools for Wazoo and Worlds
 platforms.
@@ -8,9 +8,10 @@ platforms.
 - `bun install --frozen-lockfile --ignore-scripts` - Install dependencies.
 - `bun run check` - Type check (`bun check`).
 - `bun test` - Run unit tests (`node:test`; the same files also run on Deno).
-- `bun run ci` - Format check, Oxlint, type check, manifest check, tests.
-- `bun run publish:dry` - `jsr publish --dry-run` (the `jsr` CLI bundles its own
-  publisher; no Deno install needed).
+- `bun run ci` - Format check, Oxlint, type check, tests.
+- `bun run build` - Build the published package into `dist/`.
+- `bun run check:package` - Pack `dist/`, install that file in an empty project,
+  and use it on Node.js, Bun and Deno.
 
 ## Code health
 
@@ -18,13 +19,19 @@ Family-wide rules live in the
 [wazootech workspace constitution](https://github.com/wazootech/workspace/blob/main/AGENTS.md#code-health-standards);
 this repo's specifics:
 
-- Before pushing, run `bun run ci` (fmt, lint, check, manifests, test); CI runs
+- Before pushing, run `bun run ci` (fmt, lint, check, test); CI runs
   it on every pull request and push to `main`.
 - `oxlint --deny-warnings` enforces `no-explicit-any` and `ban-ts-comment` (no
-  `@ts-ignore`), and `jsr.json` and `tsconfig.json` set `strict: true`.
-- `package.json` (what Bun installs) and `jsr.json` (what `jsr publish` ships)
-  must agree on exports and dependency ranges; `scripts/check-manifests.ts`
-  enforces it. Bump `version` in `jsr.json` only.
+  `@ts-ignore`), and `tsconfig.json` sets `strict: true`.
+- Public exports live in `exports` in `package.json`, with a matching `entry` in
+  `tsdown.config.ts`. `scripts/package-exports.json` lists every exported name:
+  update it when you add or remove one on purpose.
+- Nothing is bundled into `dist/`: `deps` in `tsdown.config.ts` fails the build if
+  that changes. `dependencies` holds only what the built files import.
+- After a change to exports, dependencies or the build, run
+  `bun run build && bun run check:package`. Merging a new `version` to `main`
+  publishes it to npm (see [Releases](README.md#releases)). Never run
+  `npm publish` by hand.
 - `secret-scan.yml` runs gitleaks on every pull request and push to `main`;
   never commit credentials.
 - Workflow actions are pinned to full commit SHAs with a version comment, and CI

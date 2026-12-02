@@ -16,7 +16,7 @@ export interface ToolResult {
  * worldsTool wraps the AI SDK's tool() so every Worlds tool shares the
  * ToolResult envelope while keeping full input-type inference from the zod
  * schema. It exists so public tool factories can carry an explicit return
- * type (a JSR requirement) without hand-duplicating zod's inferred types.
+ * type without hand-duplicating zod's inferred types.
  */
 export function worldsTool<INPUT, OUTPUT = ToolResult>(
   t: Tool<INPUT, OUTPUT>,

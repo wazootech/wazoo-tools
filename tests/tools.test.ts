@@ -9,8 +9,8 @@ import {
   EntityResolver,
   InMemoryEntityStore,
 } from "../src/mod.ts";
-import type { WorldsSdkInterface } from "@worlds/sdk";
-import type { SparqlResponse } from "@worlds/sdk/sparql-engine";
+import type { WorldsSdkInterface } from "@wazootech/worlds-sdk";
+import type { SparqlResponse } from "@wazootech/worlds-sdk/sparql-engine";
 
 /**
  * The tests exercise the tool factories against minimal mock clients. They

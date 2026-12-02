@@ -1,25 +1,37 @@
-# @wazoo/tools
+# @wazootech/tools
 
 Vercel AI SDK tools integration for Wazoo and Worlds knowledge graphs.
 
 ## Installation
 
-```bash
-# JSR (Deno / Node / Bun)
-npx jsr add @wazoo/tools
-deno add jsr:@wazoo/tools
-bunx jsr add @wazoo/tools
+```sh
+npm install @wazootech/tools ai       # Node.js 22 or newer
+bun add @wazootech/tools ai           # Bun
+deno add npm:@wazootech/tools npm:ai  # Deno
 ```
+
+Deno waits a day before it installs a new release. To get one sooner, add
+`--minimum-dependency-age=0` to the command.
+
+The tools are for version 7 of the [AI SDK](https://ai-sdk.dev) (`ai`), the only
+framework this package supports. Your app also needs a model provider, such as
+`@ai-sdk/google`, and a Worlds client: the example below uses
+`@wazootech/worlds-sdk` and `@wazootech/sparql-engine`.
+
+Versions up to 0.2.1 were published on JSR as `@wazoo/tools`. The import paths and
+exports are the same. Move every Wazoo package in an app at once, because an app
+that mixes old and new names loads two copies of the SPARQL engine, and two copies
+can merge unrelated blank nodes in stored data.
 
 ## Quick Start
 
 ```typescript
 import { generateText } from "ai";
 import { google } from "@ai-sdk/google";
-import { WorldsSdk } from "@worlds/sdk";
-import { MemoryStore, WazooSparqlEngine } from "@wazoo/sparql-engine";
-import { RdfjsQuadStore, RdfjsSearchIndex } from "@worlds/sdk/rdfjs";
-import { createTools } from "@wazoo/tools";
+import { WorldsSdk } from "@wazootech/worlds-sdk";
+import { MemoryStore, WazooSparqlEngine } from "@wazootech/sparql-engine";
+import { RdfjsQuadStore, RdfjsSearchIndex } from "@wazootech/worlds-sdk/rdfjs";
+import { createTools } from "@wazootech/tools";
 
 const store = new MemoryStore();
 const worlds = new WorldsSdk({
@@ -34,7 +46,7 @@ const tools = createTools({
 
 const { text } = await generateText({
   model: google("gemini-3.8-flash"),
-  tools,
+  tools: { ...tools },
   prompt:
     "Find all entities in the knowledge base and describe their relations.",
 });
@@ -65,20 +77,32 @@ through `WorldsEntityStore` when backed by a Worlds SDK client. Canonical IDs
 are generated once by code and never derived from mutable names or ontology
 fields.
 
+## Development
+
+`bun install` sets up, `bun run ci` runs every check on the source, and
+`bun run build && bun run check:package` builds the npm package, installs it in an
+empty project, and uses it on Node.js, Bun and Deno, which must all be on your
+PATH. CI runs that on Linux and Windows.
+
 ## Releases
 
 Every push to `main` runs the [Publish workflow](.github/workflows/publish.yml),
-which publishes only when `jsr.json`'s `version` is not yet on JSR:
+which publishes only when `package.json`'s `version` is not yet on npm:
 
 - **Release PR** (bumps `version`): merging it publishes the new version of
-  `@wazoo/tools`.
+  `@wazootech/tools`.
 - **Routine PR** (no bump): the Publish job skips green with a notice. That is
   expected, not a failure.
 
-To release, bump `version` in `jsr.json` (minor for additive public API, patch
-for fixes) in the PR that should ship. The workflow publishes through the `jsr`
-CLI (`bunx jsr publish`); `deno.lock` is git-ignored because `jsr` regenerates it.
+To release, bump `version` in `package.json` (a patch, unless the change breaks
+callers) in the PR that should ship. A version with a suffix, such as
+`0.3.0-rc.0`, goes to the `next` tag instead of `latest`.
+
+npm accepts the publish because this repository's `publish.yml` is the package's
+trusted publisher, so there is no npm token to store or rotate. After publishing,
+a second job installs the new version from npm and checks it. If only that job
+fails, re-run it on its own.
 
 ## License
 
-MIT
+[MIT](LICENSE)
