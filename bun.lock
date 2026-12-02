@@ -8,7 +8,7 @@
         "@ai-sdk/provider": "^4.0.10",
         "@rdfjs/types": "^2.0.1",
         "@wazoo/sparql-engine": "npm:@jsr/wazoo__sparql-engine@^0.5.1",
-        "@worlds/sdk": "npm:@jsr/worlds__sdk@^0.9.0",
+        "@worlds/sdk": "npm:@jsr/worlds__sdk@^0.11.0",
         "ai": "^7.0.93",
         "zod": "^4.5.4",
       },
@@ -118,7 +118,7 @@
 
     "@workflow/serde": ["@workflow/serde@4.1.0", "", {}, "sha512-pav4F2BoirECWR7Nf1TKt+2eETcBj7jj4cBefQ8VXQCA6NPkaKeLfj/zMgi+3zYV5ZIBT4GuUiphsj0/b9hPQQ=="],
 
-    "@worlds/sdk": ["@jsr/worlds__sdk@0.9.1", "https://npm.jsr.io/~/11/@jsr/worlds__sdk/0.9.1.tgz", { "dependencies": { "@jsr/std__encoding": "^1.0.10", "@jsr/std__path": "^1.1.5", "@jsr/wazoo__sparql-engine": "^0.5.0", "@jsr/worlds__client": "^0.1.0", "@rdfjs/types": "^2.0.1", "@tensorflow/tfjs": "^4.22.0", "@tensorflow/tfjs-backend-wasm": "^4.22.0", "@types/n3": "1.26.1", "ai": "^6.0.195", "n3": "^2.0.3" } }, "sha512-w9MsXLk5CnV98NVBOxQCM09nXoXB4YkqwTUJbpnIum0H5EY9/4TAJ8w1BATIUipDut98mbpYhAr0EOnG/Onfig=="],
+    "@worlds/sdk": ["@jsr/worlds__sdk@0.11.1", "https://npm.jsr.io/~/11/@jsr/worlds__sdk/0.11.1.tgz", { "dependencies": { "@jsr/std__encoding": "^1.0.10", "@jsr/std__path": "^1.1.5", "@jsr/wazoo__sparql-engine": "^0.5.0", "@jsr/worlds__client": "^0.1.0", "@rdfjs/types": "^2.0.1", "@tensorflow/tfjs": "^4.22.0", "@tensorflow/tfjs-backend-wasm": "^4.22.0", "@types/n3": "1.26.1", "ai": "^6.0.195", "n3": "^2.0.3" } }, "sha512-lHNt291ascCb2I4h3G+QEXrZPxzT4kWwwXlUfZB+8FznHeRZJER84oOQTf/9CFVRWBkvjg5LghgjNZPdnEONcw=="],
 
     "abort-controller": ["abort-controller@3.0.0", "", { "dependencies": { "event-target-shim": "^5.0.0" } }, "sha512-h8lQ8tacZYnR3vNQTgibj+tODHI5/+l06Au2Pcriv/Gmet0eaj4TwWH41sO9wnHDiQsEj19q0drzdWdeAHtweg=="],
 
