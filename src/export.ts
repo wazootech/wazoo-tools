@@ -1,4 +1,7 @@
-import type { ExportRequest, ExportResponse } from "@worlds/sdk/quad-store";
+import type {
+  ExportRequest,
+  ExportResponse,
+} from "@wazootech/worlds-sdk/quad-store";
 import { type WorldsTool, worldsTool } from "./tool-result.ts";
 import { EXPORT_RDF_TOOL_DESCRIPTION } from "./descriptions.ts";
 import { z } from "zod";

@@ -1,37 +1,79 @@
 {
-  "name": "@wazoo/tools",
-  "private": true,
+  "name": "@wazootech/tools",
+  "version": "0.2.2",
+  "description": "Give a Vercel AI SDK agent tools to search, query, import and export a Worlds knowledge graph, and to keep one ID per person or thing.",
+  "keywords": [
+    "wazoo",
+    "worlds",
+    "knowledge-graph",
+    "agent-memory",
+    "ai-sdk",
+    "ai-tools",
+    "rdf",
+    "sparql"
+  ],
+  "homepage": "https://github.com/wazootech/wazoo-tools#readme",
+  "bugs": "https://github.com/wazootech/wazoo-tools/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wazootech/wazoo-tools.git"
+  },
+  "license": "MIT",
   "type": "module",
-  "description": "Bun toolchain manifest for @wazoo/tools. The published package is described by jsr.json; scripts/check-manifests.ts keeps the two in sync.",
   "packageManager": "bun@1.4.5",
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dist/*.js",
+    "dist/*.d.ts"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "exports": {
-    ".": "./src/mod.ts",
-    "./sparql": "./src/sparql.ts",
-    "./search": "./src/search.ts",
-    "./import": "./src/import.ts",
-    "./export": "./src/export.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./sparql": {
+      "types": "./dist/sparql.d.ts",
+      "default": "./dist/sparql.js"
+    },
+    "./search": {
+      "types": "./dist/search.d.ts",
+      "default": "./dist/search.js"
+    },
+    "./import": {
+      "types": "./dist/import.d.ts",
+      "default": "./dist/import.js"
+    },
+    "./export": {
+      "types": "./dist/export.d.ts",
+      "default": "./dist/export.js"
+    }
   },
   "scripts": {
     "check": "bun check --no-script",
-    "check:manifests": "bun scripts/check-manifests.ts",
-    "ci": "bun run fmt:check && bun run lint && bun run check && bun run check:manifests && bun run test",
     "fmt": "bun fmt --no-script",
     "fmt:check": "bun fmt --no-script --check",
     "lint": "oxlint --deny-warnings",
-    "publish:dry": "jsr publish --dry-run --allow-dirty",
-    "test": "bun test"
+    "test": "bun test",
+    "build": "tsdown",
+    "check:package": "bun scripts/check-package.ts",
+    "ci": "bun run fmt:check && bun run lint && bun run check && bun run test"
   },
   "dependencies": {
-    "@ai-sdk/provider": "^4.0.10",
-    "@rdfjs/types": "^2.0.1",
-    "@wazoo/sparql-engine": "npm:@jsr/wazoo__sparql-engine@^0.5.1",
-    "@worlds/sdk": "npm:@jsr/worlds__sdk@^0.11.0",
+    "@wazootech/sparql-engine": "^0.5.8",
+    "@wazootech/worlds-sdk": "^0.11.3",
     "ai": "^7.0.93",
     "zod": "^4.5.4"
   },
   "devDependencies": {
+    "@ai-sdk/provider": "^4.0.10",
     "@types/node": "^24.0.0",
-    "jsr": "0.14.3",
-    "oxlint": "1.94.0"
+    "oxlint": "1.94.0",
+    "tsdown": "0.23.7",
+    "typescript": "^5.9.2"
   }
 }

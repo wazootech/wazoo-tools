@@ -1,4 +1,4 @@
-import type { WorldsSdkInterface } from "@worlds/sdk";
+import type { WorldsSdkInterface } from "@wazootech/worlds-sdk";
 import type { EntityStore, StoredEntity } from "./entity-resolution.ts";
 import {
   bindings,

@@ -1,4 +1,4 @@
-import type { SparqlResponse } from "@worlds/sdk/sparql-engine";
+import type { SparqlResponse } from "@wazootech/worlds-sdk/sparql-engine";
 import type { StoredEntity } from "./entity-types.ts";
 
 const RDF = "http://www.w3.org/1999/02/22-rdf-syntax-ns#";

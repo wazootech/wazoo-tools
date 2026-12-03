@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createExecuteSparqlTool } from "../src/mod.ts";
-import type { SparqlResponse } from "@worlds/sdk/sparql-engine";
+import type { SparqlResponse } from "@wazootech/worlds-sdk/sparql-engine";
 
 async function run(query: string) {
   const calls = { forwarded: 0 };

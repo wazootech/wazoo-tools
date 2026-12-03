@@ -1,4 +1,7 @@
-import type { ReindexRequest, ReindexResponse } from "@worlds/sdk/search-index";
+import type {
+  ReindexRequest,
+  ReindexResponse,
+} from "@wazootech/worlds-sdk/search-index";
 import { z } from "zod";
 import { REINDEX_WORLD_TOOL_DESCRIPTION } from "./descriptions.ts";
 import { type WorldsTool, worldsTool } from "./tool-result.ts";

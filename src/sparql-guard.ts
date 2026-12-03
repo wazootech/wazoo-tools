@@ -1,4 +1,4 @@
-import { Parser } from "@wazoo/sparql-engine/parser";
+import { Parser } from "@wazootech/sparql-engine/parser";
 
 /** Query forms a read-only tool may forward. Everything else fails closed. */
 const READ_FORMS: ReadonlySet<string> = new Set(["query"]);

@@ -9,6 +9,6 @@ yarn-error.log*
 dist/
 coverage/
 .deno/
-# jsr publish regenerates a Deno lockfile; the Bun lockfile is bun.lock
-deno.lock
+# npm pack output.
+*.tgz
 node_modules/
