@@ -12,3 +12,6 @@ coverage/
 # npm pack output.
 *.tgz
 node_modules/
+# Mutation tests.
+.stryker-tmp/
+reports/
