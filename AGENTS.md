@@ -21,11 +21,12 @@ this repo's specifics:
 
 - Before pushing, run `bun run ci` (fmt, lint, check, test); CI runs
   it on every pull request and push to `main`.
-- `bun run mutation` finds gaps in the tests: Stryker changes the code in small ways
-  and lists every change that no test notices. It runs each week
-  ([`mutation.yml`](.github/workflows/mutation.yml)) and only reports. Locally, run
-  one file: `bun run mutation --mutate src/entity-matching.ts`. Some survivors behave
-  the same as the original, so don't write a test just to raise the score.
+- After writing tests, run `bun run mutation --mutate src/entity-matching.ts` on the
+  source files they cover, one by one or with commas. Add `:10-40` to a path to
+  check only those lines. Stryker changes the code in small ways and lists each
+  change that no test noticed ("Survived"). Read that list: each one is a gap in the
+  tests, or a change that makes no difference. Don't write a test just to raise the
+  score, and don't run it in CI.
 - `oxlint --deny-warnings` enforces `no-explicit-any` and `ban-ts-comment` (no
   `@ts-ignore`), and `tsconfig.json` sets `strict: true`.
 - Public exports live in `exports` in `package.json`, with a matching `entry` in
