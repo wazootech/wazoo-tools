@@ -77,6 +77,11 @@ through `WorldsEntityStore` when backed by a Worlds SDK client. Canonical IDs
 are generated once by code and never derived from mutable names or ontology
 fields.
 
+`WorldsEntityStore` reads with SPARQL queries. It adds facts with `import` and
+removes outdated ones with a SPARQL update, so its client needs to be allowed to
+do all three. IDs, classes and scoped URNs must be absolute IRIs, such as
+`urn:person:s1/melanie`.
+
 ## Development
 
 `bun install` sets up, `bun run ci` runs every check on the source, and
