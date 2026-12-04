@@ -1,88 +1,76 @@
 import type { WorldsSdkInterface } from "@wazootech/worlds-sdk";
 import type { EntityStore, StoredEntity } from "./entity-resolution.ts";
 import {
-  bindings,
-  entityFromBindings,
-  escapeLiteral,
-  PREFIXES,
+  CANONICAL_ENTITY,
+  entityFromFacts,
+  type Fact,
+  factsFromRows,
+  type Field,
+  literal,
+  PREDICATES,
   safeIri,
-  value,
+  valuesFromEntity,
 } from "./worlds-entity-store-rdf.ts";
+import {
+  deleteQuery,
+  PAGE_SIZE,
+  selectedRows,
+  selectQuery,
+} from "./worlds-entity-store-sparql.ts";
 
 export class WorldsEntityStore implements EntityStore {
   constructor(private readonly client: WorldsSdkInterface) {}
 
   async get(id: string): Promise<StoredEntity | undefined> {
-    const entity = safeIri(id);
-    const response = await this.client.sparql({
-      query: `${PREFIXES}\nSELECT ?name ?class ?alias ?aliasUrn ?session ?embedding ?metadata WHERE {
-        ${entity} a identity:CanonicalEntity ; schema:name ?name .
-        OPTIONAL { ${entity} a ?class . FILTER(?class != identity:CanonicalEntity) }
-        OPTIONAL { ${entity} skos:altLabel ?alias . OPTIONAL { ${entity} identity:aliasUrn ?aliasUrn } }
-        OPTIONAL { ${entity} identity:observedIn ?session }
-        OPTIONAL { ${entity} identity:embeddingJson ?embedding }
-        OPTIONAL { ${entity} identity:metadataJson ?metadata }
-      }`,
-    });
-    const rows = bindings(response);
-    return rows.length === 0 ? undefined : entityFromBindings(id, rows);
+    return entityFromFacts(id, await this.facts(id));
   }
 
   async list(): Promise<StoredEntity[]> {
-    const response = await this.client.sparql({
-      query: `${PREFIXES}\nSELECT ?entity WHERE { ?entity a identity:CanonicalEntity }`,
-    });
-    const ids = [
-      ...new Set(bindings(response).map((row) => value(row, "entity"))),
-    ].filter((id): id is string => Boolean(id));
-    const entities = await Promise.all(ids.map((id) => this.get(id)));
-    return entities.filter((entity): entity is StoredEntity => Boolean(entity));
+    const byEntity = new Map<string, Fact[]>();
+    for (const fact of await this.facts()) {
+      const facts = byEntity.get(fact.entity);
+      if (facts) facts.push(fact);
+      else byEntity.set(fact.entity, [fact]);
+    }
+    return [...byEntity].flatMap(
+      ([id, facts]) => entityFromFacts(id, facts) ?? [],
+    );
   }
 
+  /**
+   * Makes the stored entity equal to the given one. A field that already reads
+   * the same is left as it is, and so is every fact that isn't part of a
+   * StoredEntity.
+   */
   async put(entity: StoredEntity): Promise<void> {
-    const lines = [
-      `${safeIri(entity.id)} a identity:CanonicalEntity ; schema:name "${escapeLiteral(
-        entity.name,
-      )}" .`,
-    ];
-    if (entity.classIri) {
-      lines.push(`${safeIri(entity.id)} a ${safeIri(entity.classIri)} .`);
+    const subject = safeIri(entity.id);
+    const facts = await this.facts(entity.id);
+    const stored = entityFromFacts(entity.id, facts);
+    const before = stored && valuesFromEntity(stored);
+    const after = valuesFromEntity(entity);
+
+    const lines = before ? [] : [`${subject} a ${safeIri(CANONICAL_ENTITY)} .`];
+    const stale: Fact[] = [];
+    for (const field of Object.keys(PREDICATES) as Field[]) {
+      const wanted = after[field];
+      if (before && sameValues(before[field], wanted)) continue;
+      const predicate = PREDICATES[field];
+      const present = facts.filter((fact) => fact.predicate === predicate);
+      stale.push(...present.filter((fact) => !wanted.includes(fact.value)));
+      const isIri = field === "class" || field === "aliasUrn";
+      for (const value of wanted) {
+        if (present.some((fact) => fact.value === value)) continue;
+        const object = isIri ? safeIri(value) : literal(value);
+        lines.push(`${subject} ${safeIri(predicate)} ${object} .`);
+      }
     }
-    for (const [alias, scopedUrn] of entity.aliases) {
-      lines.push(
-        `${safeIri(entity.id)} skos:altLabel "${escapeLiteral(
-          alias,
-        )}" ; identity:aliasUrn ${safeIri(scopedUrn || alias)} .`,
-      );
+
+    // Add before removing: if the second request fails, nothing is lost, and
+    // putting the same entity again finishes the job.
+    if (lines.length > 0) await this.importTurtle(lines.join("\n"));
+    if (stale.length > 0) {
+      await this.client.sparql({ query: await deleteQuery(entity.id, stale) });
     }
-    for (const session of entity.sessions) {
-      lines.push(
-        `${safeIri(entity.id)} identity:observedIn "${escapeLiteral(
-          session,
-        )}" .`,
-      );
-    }
-    if (entity.embedding) {
-      lines.push(
-        `${safeIri(entity.id)} identity:embeddingJson "${escapeLiteral(
-          JSON.stringify(entity.embedding),
-        )}" .`,
-      );
-    }
-    if (entity.metadata) {
-      lines.push(
-        `${safeIri(entity.id)} identity:metadataJson "${escapeLiteral(
-          JSON.stringify(entity.metadata),
-        )}" .`,
-      );
-    }
-    await this.client.import({
-      source: {
-        kind: "serialized",
-        data: `${PREFIXES}\n${lines.join("\n")}`,
-        contentType: "text/turtle",
-      },
-    });
   }
 
   async recordLink(
@@ -90,14 +78,29 @@ export class WorldsEntityStore implements EntityStore {
     scopedUrn: string,
     predicateIri: string,
   ): Promise<void> {
-    await this.client.import({
-      source: {
-        kind: "serialized",
-        data: `${PREFIXES}\n${safeIri(scopedUrn)} ${safeIri(predicateIri)} ${safeIri(
-          canonicalId,
-        )} .`,
-        contentType: "text/turtle",
-      },
+    await this.importTurtle(
+      `${safeIri(scopedUrn)} ${safeIri(predicateIri)} ${safeIri(canonicalId)} .`,
+    );
+  }
+
+  /** Reads the facts of one entity, or of all of them, page by page. */
+  private async facts(id?: string): Promise<Fact[]> {
+    const facts: Fact[] = [];
+    for (let offset = 0; ; offset += PAGE_SIZE) {
+      const query = selectQuery(offset, id);
+      const rows = selectedRows(await this.client.sparql({ query }));
+      facts.push(...factsFromRows(rows));
+      if (rows.length < PAGE_SIZE) return facts;
+    }
+  }
+
+  private importTurtle(data: string): Promise<void> {
+    return this.client.import({
+      source: { kind: "serialized", data, contentType: "text/turtle" },
     });
   }
+}
+
+function sameValues(a: string[], b: string[]): boolean {
+  return a.length === b.length && a.every((value) => b.includes(value));
 }

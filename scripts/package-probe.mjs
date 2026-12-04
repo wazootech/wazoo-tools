@@ -15,7 +15,7 @@ for (const subpath of subpaths.split(",")) {
   const module = await import(base + subpath.slice(1));
   exports[subpath] = Object.keys(module).sort();
 }
-const { createRecallTools, createTools, EntityResolver, InMemoryEntityStore } =
+const { createRecallTools, createTools, EntityResolver, WorldsEntityStore } =
   await import(base);
 
 // These stand in for the hosted models, so the check needs no key and no network.
@@ -83,7 +83,7 @@ const format = { kind: "serialized", contentType: "application/n-triples" };
 const select = "SELECT ?s ?o WHERE { ?s ?p ?o } ORDER BY ?s";
 const insert = 'INSERT DATA { <urn:carol> <urn:bio> "Explores peaks" }';
 
-const entityStore = new InMemoryEntityStore();
+const entityStore = new WorldsEntityStore(client);
 const canonicalIdGenerator = () => "urn:entity:1";
 const entityResolver = new EntityResolver(entityStore, {
   canonicalIdGenerator,
