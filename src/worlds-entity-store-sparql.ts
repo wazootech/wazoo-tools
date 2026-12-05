@@ -51,6 +51,15 @@ export async function deleteQuery(id: string, facts: Fact[]): Promise<string> {
   }`;
 }
 
+/** Deletes every fact of one entity that the store reads, its type among them. */
+export function deleteEntityQuery(id: string): string {
+  const predicates = Object.values(PREDICATES).map(safeIri).join(" ");
+  return `DELETE { ${safeIri(id)} ?predicate ?object } WHERE {
+    VALUES ?predicate { ${predicates} }
+    ${safeIri(id)} ?predicate ?object .
+  }`;
+}
+
 async function sha256(text: string): Promise<string> {
   const bytes = new TextEncoder().encode(text);
   const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));

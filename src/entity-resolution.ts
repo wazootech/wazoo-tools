@@ -31,6 +31,7 @@
 import { InMemoryEntityStore, newEntity } from "./entity-store.ts";
 import { withDefaults } from "./entity-options.ts";
 import { findBestMatch } from "./entity-matching.ts";
+import { mergeEntities } from "./entity-merge.ts";
 import { normalizeName } from "./entity-similarity.ts";
 import type {
   EntityInput,
@@ -165,24 +166,17 @@ export class EntityResolver {
     };
   }
 
-  /** Merge two canonical entities; the surviving ID is the first argument. */
-  async merge(sourceId: string, targetId: string): Promise<string> {
-    if (sourceId === targetId) return sourceId;
-    const source = await this.#store.get(sourceId);
-    const target = await this.#store.get(targetId);
-    if (!source || !target) {
-      throw new Error(
-        `merge requires both entities to exist: ${sourceId}, ${targetId}`,
-      );
-    }
-    for (const [alias, urn] of target.aliases) {
-      source.aliases.set(alias, urn);
-    }
-    for (const session of target.sessions) {
-      source.sessions.add(session);
-    }
-    await this.#store.put(source);
-    return sourceId;
+  /**
+   * Merge `sourceId` into `targetId`: the target survives with the source's
+   * aliases and sessions, and the source is deleted. Returns `targetId`.
+   */
+  merge(sourceId: string, targetId: string): Promise<string> {
+    return mergeEntities(
+      this.#store,
+      sourceId,
+      targetId,
+      this.#options.exactMatchIri,
+    );
   }
 
   /** Summary statistics for the resolver tool. */

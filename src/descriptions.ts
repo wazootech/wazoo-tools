@@ -5,7 +5,8 @@ export const ENTITY_RESOLUTION_TOOL_DESCRIPTION =
   "Resolve, look up, merge, and count canonical entities across sessions. " +
   "Use resolve to map a candidate name (optionally with an embedding and " +
   "session-scoped URN) to a stable canonical entity ID, absorbing aliases " +
-  "like 'Mel' vs 'Melanie' automatically.";
+  "like 'Mel' vs 'Melanie' automatically. Use merge to fold sourceId into " +
+  "targetId: targetId is kept with both alias tables, and sourceId is deleted.";
 
 export const SEARCH_WORLD_TOOL_DESCRIPTION =
   "Perform semantic and keyword search across entities, predicates, and facts in the knowledge graph.";

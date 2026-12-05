@@ -70,6 +70,8 @@ export interface EntityStore {
   put(entity: StoredEntity): Promise<void>;
   /** All stored entities (implementations may page; correctness > scale here). */
   list(): Promise<StoredEntity[]>;
+  /** Remove an entity. `merge` needs it, and refuses a store without it. */
+  delete?(id: string): Promise<void>;
   /** Persist a typed co-reference edge when the store supports graph links. */
   recordLink?(
     canonicalId: string,
