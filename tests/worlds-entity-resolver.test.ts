@@ -82,12 +82,34 @@ test("the resolveEntity tool works with a Worlds client", async () => {
   const stats = await run({});
   assert.deepEqual(stats.data, { entities: 2, aliased: 2 });
 
-  const merge = { operation: "merge", sourceId: id, targetId: org.data?.id };
-  const merged = await run(merge);
-  const aliases = ["harborview", alias];
-  assert.deepEqual(merged, { success: true, data: { id, name, aliases } });
-  const lookup = await run({ operation: "lookup", id });
-  assert.deepEqual(lookup, merged);
+  const orgId = org.data?.id as string;
+  const merged = await run({
+    operation: "merge",
+    sourceId: id,
+    targetId: orgId,
+  });
+  const data = {
+    id: orgId,
+    name: "Harborview",
+    aliases: ["harborview", alias],
+  };
+  assert.deepEqual(merged, { success: true, data: { ...data, removedId: id } });
+  assert.deepEqual(await run({ operation: "lookup", id: orgId }), {
+    success: true,
+    data,
+  });
+  assert.equal((await run({ operation: "lookup", id })).success, false);
+  assert.deepEqual((await run({})).data, { entities: 1, aliased: 1 });
+  // The removed ID keeps only the link that points to the entity it became.
+  const exact = "<http://www.w3.org/2004/02/skos/core#exactMatch>";
+  const ask = async (query: string) => {
+    const response = await sdk.sparql({ query });
+    return response.kind === "ask" && response.data.boolean;
+  };
+  const rest = `ASK { <${id}> ?p ?o FILTER(?p != ${exact}) }`;
+  assert.equal(await ask(rest), false);
+  const link = `ASK { <${id}> ${exact} <${orgId}> }`;
+  assert.equal(await ask(link), true);
 });
 
 test("a translated name is read and not rewritten", async () => {

@@ -53,15 +53,15 @@ const ResolveEntityInput: z.ZodType<ResolveEntityInput, ResolveEntityInput> =
     id: z
       .string()
       .optional()
-      .describe("Canonical entity ID (required for lookup; merge target)."),
+      .describe("Canonical entity ID (required for lookup)."),
     sourceId: z
       .string()
       .optional()
-      .describe("Canonical entity ID to merge away (required for merge)."),
+      .describe("Entity ID to merge away and delete (required for merge)."),
     targetId: z
       .string()
       .optional()
-      .describe("Canonical entity ID to merge into (required for merge)."),
+      .describe("Entity ID to merge into and keep (required for merge)."),
   });
 
 export function createResolveEntityTool(
@@ -108,7 +108,10 @@ export function createResolveEntityTool(
             }
             const merged = await resolver.merge(input.sourceId, input.targetId);
             const entity = await resolver.lookup(merged);
-            return { success: true, data: entity };
+            return {
+              success: true,
+              data: { ...entity, removedId: input.sourceId },
+            };
           }
           case "stats": {
             return { success: true, data: await resolver.stats() };

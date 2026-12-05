@@ -121,22 +121,120 @@ test("embedding path merges close vectors and separates distinct ones", async ()
   assert.deepStrictEqual(far.id !== base.id, true);
 });
 
-test("merge combines alias tables into the surviving entity", async () => {
-  const resolver = new EntityResolver();
-  const a = await resolver.resolve({
+test("merge keeps targetId and removes sourceId", async () => {
+  const ids = ["urn:entity:anna", "urn:entity:bob"];
+  const resolver = new EntityResolver(undefined, {
+    canonicalIdGenerator: () => ids.shift()!,
+  });
+  const anna = await resolver.resolve({
     name: "Anna",
     scopedUrn: "urn:person:s1/anna",
+    sessionId: "s1",
   });
-  const b = await resolver.resolve({
-    name: "Anna K.",
-    scopedUrn: "urn:person:s2/anna-k",
+  const bob = await resolver.resolve({
+    name: "Bob",
+    scopedUrn: "urn:person:s2/bob",
+    sessionId: "s2",
   });
+  assert.notEqual(anna.id, bob.id);
 
-  const merged = await resolver.merge(a.id, b.id);
-  assert.deepStrictEqual(merged, b.id);
-  const entity = (await resolver.lookup(b.id))!;
-  assert.deepStrictEqual(entity.aliases.includes("anna"), true);
-  assert.deepStrictEqual(entity.aliases.includes("anna k."), true);
+  const survivor = await resolver.merge(anna.id, bob.id);
+  assert.equal(survivor, bob.id);
+  assert.equal(await resolver.lookup(anna.id), undefined);
+  assert.deepEqual(await resolver.lookup(bob.id), {
+    id: bob.id,
+    name: "Bob",
+    aliases: ["bob", "anna"],
+  });
+  assert.deepEqual(await resolver.stats(), { entities: 1, aliased: 1 });
+  assert.equal(await resolver.merge(bob.id, bob.id), bob.id);
+  assert.equal((await resolver.lookup(bob.id))?.id, bob.id);
+  await assert.rejects(resolver.merge(anna.id, bob.id), /both entities/);
+});
+
+test("on merge the target keeps what it has and gains what it lacks", async () => {
+  const store = new InMemoryEntityStore();
+  const base = { embedding: undefined, metadata: undefined };
+  await store.put({
+    ...base,
+    id: "urn:entity:mel",
+    name: "Mel",
+    classIri: "schema:Thing",
+    embedding: [1, 0],
+    aliases: new Map([
+      ["mel", "urn:s1/mel"],
+      ["melanie", "urn:s1/melanie"],
+    ]),
+    sessions: new Set(["s1"]),
+    metadata: { from: "source" },
+  });
+  await store.put({
+    ...base,
+    id: "urn:entity:melanie",
+    name: "Melanie",
+    classIri: "schema:Person",
+    aliases: new Map([["melanie", "urn:s2/melanie"]]),
+    sessions: new Set(["s2"]),
+  });
+  const resolver = new EntityResolver(store);
+  await resolver.merge("urn:entity:mel", "urn:entity:melanie");
+  assert.deepEqual(await store.get("urn:entity:melanie"), {
+    id: "urn:entity:melanie",
+    name: "Melanie",
+    classIri: "schema:Person",
+    embedding: [1, 0],
+    aliases: new Map([
+      ["melanie", "urn:s2/melanie"],
+      ["mel", "urn:s1/mel"],
+    ]),
+    sessions: new Set(["s2", "s1"]),
+    metadata: { from: "source" },
+  });
+});
+
+test("merge refuses a store that can't delete, and changes nothing", async () => {
+  const store = new InMemoryEntityStore();
+  const ids = ["urn:entity:anna", "urn:entity:bob"];
+  const resolver = new EntityResolver(
+    {
+      get: (id) => store.get(id),
+      put: (entity) => store.put(entity),
+      list: () => store.list(),
+    },
+    { canonicalIdGenerator: () => ids.shift()! },
+  );
+  const a = await resolver.resolve({ name: "Anna" });
+  const b = await resolver.resolve({ name: "Bob" });
+  await assert.rejects(resolver.merge(a.id, b.id), /delete/);
+  assert.deepEqual((await resolver.lookup(b.id))?.aliases, []);
+  assert.equal((await resolver.stats()).entities, 2);
+});
+
+test("the merge tool reports the entity it keeps", async () => {
+  const ids = ["urn:entity:anna", "urn:entity:bob"];
+  const resolver = new EntityResolver(undefined, {
+    canonicalIdGenerator: () => ids.shift()!,
+  });
+  await resolver.resolve({ name: "Anna" });
+  await resolver.resolve({ name: "Bob" });
+  const tool = createResolveEntityTool(resolver);
+  const merged = await tool.execute!(
+    {
+      operation: "merge",
+      sourceId: "urn:entity:anna",
+      targetId: "urn:entity:bob",
+    },
+    { toolCallId: "1", messages: [], context: {} },
+  );
+  assert.deepEqual(merged, {
+    success: true,
+    data: {
+      id: "urn:entity:bob",
+      name: "Bob",
+      aliases: ["anna"],
+      removedId: "urn:entity:anna",
+    },
+  });
 });
 
 test("createResolveEntityTool exposes resolve, lookup, merge, and stats", async () => {

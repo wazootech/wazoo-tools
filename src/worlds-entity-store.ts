@@ -12,6 +12,7 @@ import {
   valuesFromEntity,
 } from "./worlds-entity-store-rdf.ts";
 import {
+  deleteEntityQuery,
   deleteQuery,
   PAGE_SIZE,
   selectedRows,
@@ -71,6 +72,11 @@ export class WorldsEntityStore implements EntityStore {
     if (stale.length > 0) {
       await this.client.sparql({ query: await deleteQuery(entity.id, stale) });
     }
+  }
+
+  /** Removes the facts this store keeps for an entity, and leaves the rest. */
+  async delete(id: string): Promise<void> {
+    await this.client.sparql({ query: deleteEntityQuery(id) });
   }
 
   async recordLink(

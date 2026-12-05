@@ -13,6 +13,11 @@ export class InMemoryEntityStore implements EntityStore {
     return Promise.resolve();
   }
 
+  delete(id: string): Promise<void> {
+    this.#entities.delete(id);
+    return Promise.resolve();
+  }
+
   list(): Promise<StoredEntity[]> {
     return Promise.resolve([...this.#entities.values()]);
   }
