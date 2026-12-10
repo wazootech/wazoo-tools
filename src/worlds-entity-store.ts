@@ -100,8 +100,8 @@ export class WorldsEntityStore implements EntityStore {
     }
   }
 
-  private importTurtle(data: string): Promise<void> {
-    return this.client.import({
+  private async importTurtle(data: string): Promise<void> {
+    await this.client.import({
       source: { kind: "serialized", data, contentType: "text/turtle" },
     });
   }
