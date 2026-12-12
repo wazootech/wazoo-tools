@@ -34,7 +34,7 @@ const ImportRdfInput: z.ZodType<ImportRdfInput, ImportRdfInput> = z.object({
 });
 
 export function createImportRdfTool(client: {
-  import(request: ImportRequest): Promise<void>;
+  import(request: ImportRequest): Promise<unknown>;
 }): WorldsTool<ImportRdfInput> {
   return worldsTool({
     description: IMPORT_RDF_TOOL_DESCRIPTION,
